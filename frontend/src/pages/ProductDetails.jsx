@@ -17,6 +17,10 @@ export default function ProductDetails() {
   const [imgFailed, setImgFailed] = useState(false);
   const [qty, setQty] = useState(1);
 
+  useEffect(() => {
+    setImgFailed(false);
+  }, [p?.image]);
+
   // Cart actions state
   const [addingToCart, setAddingToCart] = useState(false);
   const [addedSuccessToast, setAddedSuccessToast] = useState("");

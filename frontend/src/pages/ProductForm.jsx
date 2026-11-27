@@ -79,7 +79,10 @@ export default function ProductForm() {
     if (!file) return;
     setError("");
     if (!file.type.startsWith("image/")) {
-      return setError("Please choose a photo (JPG or PNG)");
+      return setError("Please choose a valid photo (JPG, PNG or WebP)");
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      return setError("Photo file size must be less than 15MB");
     }
     setPhotoBusy(true);
     try {

@@ -15,6 +15,10 @@ function ProductCard({ p, deliverToDistrict }) {
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
 
+  useEffect(() => {
+    setImgFailed(false);
+  }, [p.image]);
+
   const showImage = p.image && !imgFailed;
   const inStock = p.availability === "Available" && p.quantity > 0;
 

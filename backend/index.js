@@ -12,22 +12,75 @@ const envPath = fs.existsSync(path.resolve(__dirname, ".env"))
 require("dotenv").config({ path: envPath });
 
 const app = express();
-app.use(cors());
+
+app.use(cors({
+  origin: true,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"]
+}));
+
 app.use(express.json({ limit: "5mb" }));
 
-// Route handlers
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/products", require("./routes/productRoutes"));
-app.use("/api/users", require("./routes/userRoutes"));
-app.use("/api/cart", require("./routes/cartRoutes"));
-app.use("/api/orders", require("./routes/orderRoutes"));
-app.use("/api/invoices", require("./routes/invoiceRoutes"));
-app.use("/api/market-prices", require("./routes/marketPriceRoutes"));
-app.use("/api/notifications", require("./routes/notificationRoutes"));
-app.use("/api/delivery", require("./routes/deliveryRoutes"));
+// MongoDB connection logic supporting both standalone server and serverless environments
+const MONGO_URI = process.env.MONGODB_URI || process.env.MONGO_URI;
+const PORT = process.env.PORT || 5000;
+
+async function connectDb() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!MONGO_URI) {
+    throw new Error("Neither MONGODB_URI nor MONGO_URI is defined in your environment.");
+  }
+  await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+}
+
+// Serverless DB connection middleware
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    try {
+      await connectDb();
+    } catch (err) {
+      console.error("MongoDB connection error:", err.message);
+      return res.status(500).json({ message: "Database connection failed", error: err.message });
+    }
+  }
+  next();
+});
+
+// Route handlers (dual-mounted under /api/* and /* for full compatibility with serverless rewrites)
+const authRoutes = require("./routes/authRoutes");
+const productRoutes = require("./routes/productRoutes");
+const userRoutes = require("./routes/userRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const marketPriceRoutes = require("./routes/marketPriceRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const deliveryRoutes = require("./routes/deliveryRoutes");
+
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/invoices", invoiceRoutes);
+app.use("/api/market-prices", marketPriceRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/delivery", deliveryRoutes);
+
+// Fallback mounts if /api prefix is stripped by serverless rewrites
+app.use("/auth", authRoutes);
+app.use("/products", productRoutes);
+app.use("/users", userRoutes);
+app.use("/cart", cartRoutes);
+app.use("/orders", orderRoutes);
+app.use("/invoices", invoiceRoutes);
+app.use("/market-prices", marketPriceRoutes);
+app.use("/notifications", notificationRoutes);
+app.use("/delivery", deliveryRoutes);
 
 // Health check endpoint
-app.get("/api/health", (req, res) => {
+app.get(["/api/health", "/health"], (req, res) => {
   const isDbConnected = mongoose.connection.readyState === 1;
   res.json({
     status: "ok",
@@ -51,10 +104,6 @@ app.use((err, req, res, next) => {
     message: err.message || "Internal server error"
   });
 });
-
-// Database connection logic
-const MONGO_URI = process.env.MONGODB_URI || process.env.MONGO_URI;
-const PORT = process.env.PORT || 5000;
 
 mongoose.connection.on("connected", () => {
   console.log("MongoDB connection established successfully.");
@@ -80,17 +129,19 @@ async function startServer() {
 
   try {
     console.log("Connecting to MongoDB...");
-    await mongoose.connect(MONGO_URI);
+    await connectDb();
     console.log("Connected to MongoDB successfully!");
 
     // Run idempotent seeds (checks if already seeded before inserting)
+    const { seedAdmin } = require("./seedAdmin");
     const { seed50Products } = require("./seeds/seed50Products");
     const { seedMarketPrices } = require("./seeds/seedMarketPrices");
+    await seedAdmin().catch((err) => console.error("Admin seed error:", err.message));
     await seed50Products().catch((err) => console.error("50 products seed error:", err.message));
     await seedMarketPrices().catch((err) => console.error("Market prices seed error:", err.message));
 
-    app.listen(PORT, () => {
-      console.log(`Farmers Direct server running on http://localhost:${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Farmers Direct server running on http://0.0.0.0:${PORT}`);
     });
   } catch (error) {
     console.error("Failed to connect to MongoDB:", error.message);
@@ -98,4 +149,9 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
+module.exports.connectDb = connectDb;

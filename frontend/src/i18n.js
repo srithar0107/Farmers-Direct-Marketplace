@@ -263,7 +263,9 @@ export function getLang() {
 }
 
 export function setLang(lang) {
-  localStorage.setItem("preferredLanguage", lang === "ta" ? "ta" : "en");
+  const selected = lang === "ta" ? "ta" : "en";
+  localStorage.setItem("preferredLanguage", selected);
+  window.dispatchEvent(new CustomEvent("language:change", { detail: selected }));
 }
 
 export function t(key, lang = null) {

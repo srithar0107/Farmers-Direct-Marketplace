@@ -269,8 +269,31 @@ export default function FarmerDashboard() {
                       return (
                         <tr key={p._id}>
                           <td className="ps-4">
-                            <div className="d-flex align-items-center gap-2">
-                              <span className="fs-4">{CATEGORY_ICONS[p.category] || "🧺"}</span>
+                            <div className="d-flex align-items-center gap-3">
+                              {p.image ? (
+                                <img
+                                  src={p.image}
+                                  alt={p.name}
+                                  className="rounded-3 shadow-sm border"
+                                  style={{ width: 44, height: 44, objectFit: "cover", flexShrink: 0 }}
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                    if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "flex";
+                                  }}
+                                />
+                              ) : null}
+                              <div
+                                className="bg-light rounded-3 align-items-center justify-content-center text-secondary border"
+                                style={{
+                                  width: 44,
+                                  height: 44,
+                                  fontSize: "1.4rem",
+                                  display: p.image ? "none" : "flex",
+                                  flexShrink: 0
+                                }}
+                              >
+                                {CATEGORY_ICONS[p.category] || "🧺"}
+                              </div>
                               <div>
                                 <div className="fw-bold text-dark">{p.name}</div>
                                 <div className="small text-muted">{p.location}</div>
@@ -517,6 +540,47 @@ export default function FarmerDashboard() {
                   />
                 </div>
                 <div className="modal-body p-4">
+                  {editingProduct && (
+                    <div className="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-3 border">
+                      {editingProduct.image ? (
+                        <img
+                          src={editingProduct.image}
+                          alt={editingProduct.name}
+                          className="rounded-3 shadow-sm border"
+                          style={{ width: 54, height: 54, objectFit: "cover", flexShrink: 0 }}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                            if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "flex";
+                          }}
+                        />
+                      ) : null}
+                      <div
+                        className="bg-white rounded-3 align-items-center justify-content-center border"
+                        style={{
+                          width: 54,
+                          height: 54,
+                          fontSize: "1.8rem",
+                          display: editingProduct.image ? "none" : "flex",
+                          flexShrink: 0
+                        }}
+                      >
+                        {CATEGORY_ICONS[editingProduct.category] || "🧺"}
+                      </div>
+                      <div className="flex-grow-1">
+                        <div className="fw-bold text-dark">{editingProduct.name}</div>
+                        <span className="badge bg-secondary-subtle text-secondary small">{editingProduct.category}</span>
+                        <div className="mt-1">
+                          <Link
+                            to={`/farmer/products/edit/${editingProduct._id}`}
+                            className="small text-success fw-semibold text-decoration-none"
+                          >
+                            📸 Edit Photo & Full Details →
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="mb-3">
                     <label className="form-label fw-semibold">
                       Selling Price (₹ per {editingProduct.unit})

@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const Product = require("../models/Product");
+const sampleProductImages = require("./sampleProductImages");
 
 // 5 Sample Farmer Profiles in Tamil Nadu
 const SAMPLE_FARMERS = [
@@ -720,8 +721,30 @@ const SAMPLE_PRODUCTS_DATA = [
   }
 ];
 
+// Map verified authentic images to SAMPLE_PRODUCTS_DATA
+SAMPLE_PRODUCTS_DATA.forEach((item) => {
+  if (sampleProductImages[item.name]) {
+    item.image = sampleProductImages[item.name];
+  }
+});
+
 async function seed50Products() {
   try {
+    // Ensure all sample products have verified authentic images
+    let syncedImages = 0;
+    for (const item of SAMPLE_PRODUCTS_DATA) {
+      if (item.image) {
+        const prod = await Product.findOne({ name: item.name, isSample: true });
+        if (prod && prod.image !== item.image) {
+          await Product.updateOne({ _id: prod._id }, { $set: { image: item.image } });
+          syncedImages++;
+        }
+      }
+    }
+    if (syncedImages > 0) {
+      console.log(`[SEED] Synced/updated ${syncedImages} sample product images with verified authentic photos.`);
+    }
+
     const existingCount = await Product.countDocuments({ isSample: true });
     if (existingCount >= 50) {
       console.log(`[SEED] Exactly 50 sample products already exist in MongoDB (${existingCount} found). Skipping.`);

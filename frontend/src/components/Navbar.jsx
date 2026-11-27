@@ -1,11 +1,21 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import { useCart } from "../CartContext.jsx";
+import { t, getLang, setLang } from "../i18n.js";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
   const navigate = useNavigate();
+  const [lang, setLanguage] = useState(getLang());
+
+  useEffect(() => {
+    const onLangChange = (e) => setLanguage(e.detail || getLang());
+    window.addEventListener("language:change", onLangChange);
+    return () => window.removeEventListener("language:change", onLangChange);
+  }, []);
+
   const role = user?.role;
   const cp = role === "customer" ? "/change-password" : `/${role}/change-password`;
 
@@ -14,7 +24,7 @@ export default function Navbar() {
       <div className="container">
         <Link className="navbar-brand fw-bold d-flex align-items-center gap-2" to="/">
           <span style={{ fontSize: "1.4rem" }}>🌾</span>
-          <span>Farmers' Direct</span>
+          <span>{t("brandName", lang)}</span>
         </Link>
 
         <button
@@ -33,22 +43,22 @@ export default function Navbar() {
               <>
                 <li className="nav-item">
                   <Link className="nav-link fw-semibold" to="/farmer/dashboard">
-                    📊 Dashboard
+                    📊 {t("navDashboard", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link" to="/farmer/products">
-                    📦 My Products
+                    📦 {t("navMyProducts", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link" to="/farmer/products/add">
-                    ➕ Add Crop
+                    ➕ {t("navAddCrop", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link text-warning fw-semibold" to="/market-prices">
-                    📈 Mandi Prices
+                    📈 {t("navMandiPrices", lang)}
                   </Link>
                 </li>
               </>
@@ -58,17 +68,17 @@ export default function Navbar() {
               <>
                 <li className="nav-item">
                   <Link className="nav-link fw-semibold" to="/marketplace">
-                    🛒 Marketplace
+                    🛒 {t("navMarketplace", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link" to="/buyer/orders">
-                    📑 My Orders & Invoices
+                    📑 {t("navOrdersInvoices", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link text-warning fw-semibold" to="/market-prices">
-                    📈 Mandi Live Rates
+                    📈 {t("navMandiPrices", lang)}
                   </Link>
                 </li>
               </>
@@ -108,12 +118,12 @@ export default function Navbar() {
               <>
                 <li className="nav-item">
                   <Link className="nav-link" to="/marketplace">
-                    Marketplace
+                    {t("navMarketplace", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="nav-link text-warning" to="/market-prices">
-                    Mandi Rates
+                    {t("navMandiPrices", lang)}
                   </Link>
                 </li>
               </>
@@ -121,6 +131,28 @@ export default function Navbar() {
           </ul>
 
           <ul className="navbar-nav align-items-lg-center gap-2">
+            {/* Language Switcher */}
+            <li className="nav-item me-lg-1">
+              <div className="btn-group btn-group-sm bg-success border rounded-pill p-1" role="group" aria-label="Language selector">
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-2 py-0 fw-bold border-0 ${lang === "en" ? "bg-white text-success shadow-sm" : "text-white"}`}
+                  onClick={() => setLang("en")}
+                  style={{ fontSize: "12px" }}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-2 py-0 fw-bold border-0 ${lang === "ta" ? "bg-white text-success shadow-sm" : "text-white"}`}
+                  onClick={() => setLang("ta")}
+                  style={{ fontSize: "12px" }}
+                >
+                  தமிழ்
+                </button>
+              </div>
+            </li>
+
             {/* Buyer Cart Button */}
             {role === "customer" && (
               <li className="nav-item me-lg-2">
@@ -128,7 +160,7 @@ export default function Navbar() {
                   className="btn btn-warning btn-sm d-flex align-items-center gap-2 fw-bold text-dark px-3 py-1 shadow-sm"
                   to="/cart"
                 >
-                  <span>🛒 Cart</span>
+                  <span>🛒 {t("navCart", lang)}</span>
                   {itemCount > 0 ? (
                     <span className="badge bg-danger rounded-pill">{itemCount}</span>
                   ) : (
@@ -154,7 +186,7 @@ export default function Navbar() {
 
                 <li className="nav-item">
                   <Link className="nav-link text-white-50 small" to={cp}>
-                    Change Password
+                    {t("navChangePassword", lang)}
                   </Link>
                 </li>
 
@@ -166,7 +198,7 @@ export default function Navbar() {
                       navigate("/login");
                     }}
                   >
-                    Logout
+                    {t("navLogout", lang)}
                   </button>
                 </li>
               </>
@@ -174,17 +206,17 @@ export default function Navbar() {
               <>
                 <li className="nav-item">
                   <Link className="btn btn-outline-light btn-sm px-2 text-nowrap" to="/farmer-login">
-                    👨‍🌾 Farmer Login
+                    👨‍🌾 {t("navFarmerLogin", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="btn btn-light btn-sm px-2 text-success fw-semibold text-nowrap" to="/login">
-                    🛒 Buyer Login
+                    🛒 {t("navBuyerLogin", lang)}
                   </Link>
                 </li>
                 <li className="nav-item">
                   <Link className="btn btn-warning btn-sm px-3 fw-bold text-dark text-nowrap" to="/register">
-                    Register
+                    {t("navRegister", lang)}
                   </Link>
                 </li>
               </>

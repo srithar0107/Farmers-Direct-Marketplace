@@ -75,8 +75,10 @@ async function startServer() {
     console.log("MongoDB connected successfully.");
 
     // Run idempotent seeds
+    const { seedAdmin } = require("./backend/seedAdmin");
     const { seed50Products } = require("./backend/seeds/seed50Products");
     const { seedMarketPrices } = require("./backend/seeds/seedMarketPrices");
+    await seedAdmin().catch((err) => console.error("Admin seed error:", err.message));
     await seed50Products().catch((err) => console.error("50 products seed error:", err.message));
     await seedMarketPrices().catch((err) => console.error("Market prices seed error:", err.message));
 

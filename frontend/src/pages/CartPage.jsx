@@ -264,15 +264,24 @@ export default function CartPage() {
                                       objectFit: "cover",
                                       borderRadius: 12
                                     }}
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = "none";
+                                      if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = "flex";
+                                    }}
                                   />
-                                ) : (
-                                  <div
-                                    className="bg-light d-flex align-items-center justify-content-center"
-                                    style={{ width: 54, height: 54, borderRadius: 12, fontSize: 24 }}
-                                  >
-                                    {CATEGORY_ICONS[p.category] || "🧺"}
-                                  </div>
-                                )}
+                                ) : null}
+                                <div
+                                  className="bg-light align-items-center justify-content-center"
+                                  style={{
+                                    width: 54,
+                                    height: 54,
+                                    borderRadius: 12,
+                                    fontSize: 24,
+                                    display: p.image ? "none" : "flex"
+                                  }}
+                                >
+                                  {CATEGORY_ICONS[p.category] || "🧺"}
+                                </div>
                                 <div>
                                   <div className="fw-bold text-dark">{p.name}</div>
                                   <div className="small text-muted">

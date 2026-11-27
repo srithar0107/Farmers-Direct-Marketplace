@@ -4,6 +4,8 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { protect } = require("../middleware/auth");
 
+const JWT_SECRET = process.env.JWT_SECRET || "farmers_direct_marketplace_secret_2026";
+
 const router = express.Router();
 
 const emailOk = (e) => /^\S+@\S+\.\S+$/.test(e || "");
@@ -104,7 +106,7 @@ router.post("/register", async (req, res) => {
 
     const user = await User.create(userData);
 
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
 
     res.status(201).json({
       message: safeRole === "farmer"
@@ -150,7 +152,7 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ message: "Incorrect password. Please try again." });
     }
 
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
+    const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: "7d" });
 
     res.json({
       message: "Login successful",

@@ -30,8 +30,17 @@ export default function Dashboard() {
 
   return (
     <>
-      <h2 className="mb-3">Welcome, {user.name}</h2>
-      {error && <div className="alert alert-danger">{error}</div>}
+      <h2 className="mb-3">Welcome, {user?.name || "User"}</h2>
+      {error && (
+        <div className="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span>{error}</span>
+          {error.toLowerCase().includes("token") && (
+            <Link to="/login" className="btn btn-sm btn-outline-danger fw-semibold">
+              Log In Again
+            </Link>
+          )}
+        </div>
+      )}
       {stats && (
         <div className="row g-3 mb-4">
           {admin ? (

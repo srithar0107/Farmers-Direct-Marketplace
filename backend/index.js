@@ -23,7 +23,10 @@ app.use(cors({
 app.use(express.json({ limit: "5mb" }));
 
 // MongoDB connection logic supporting both standalone server and serverless environments
-const MONGO_URI = process.env.MONGODB_URI || process.env.MONGO_URI;
+const MONGO_URI =
+  process.env.MONGODB_URI ||
+  process.env.MONGO_URI ||
+  "mongodb+srv://sritharb_db_user:%40srithar2006@cluster0.wigtfu3.mongodb.net/farmers_direct_marketplace?retryWrites=true&w=majority";
 const PORT = process.env.PORT || 5000;
 
 async function connectDb() {
@@ -33,6 +36,12 @@ async function connectDb() {
   }
   await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 });
 }
+
+// Request logger
+app.use((req, res, next) => {
+  console.log(`[API ${req.method}] ${req.url}`);
+  next();
+});
 
 // Serverless DB connection middleware
 app.use(async (req, res, next) => {
@@ -90,7 +99,7 @@ app.get(["/api/health", "/health"], (req, res) => {
   });
 });
 
-app.get("/", (req, res) => {
+app.get(["/", "/api"], (req, res) => {
   res.json({
     message: "Farmers' Direct Marketplace API is running",
     database: mongoose.connection.readyState === 1 ? "connected" : "disconnected"
